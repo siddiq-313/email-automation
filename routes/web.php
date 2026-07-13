@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SenderEmailController;
 use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\RecipientController;
+use App\Http\Controllers\EmailLogController;
 
 Route::get('/', DashboardController::class)->name('dashboard');
 
@@ -36,3 +37,21 @@ Route::post(
     '/campaigns/{campaign}/start',
     [CampaignController::class, 'start']
 )->name('campaigns.start');
+
+Route::post(
+    '/campaigns/{campaign}/pause',
+    [CampaignController::class, 'pause']
+)->name('campaigns.pause');
+
+Route::post(
+    '/campaigns/{campaign}/resume',
+    [CampaignController::class, 'resume']
+)->name('campaigns.resume');
+
+Route::post(
+    '/campaigns/{campaign}/cancel',
+    [CampaignController::class, 'cancel']
+)->name('campaigns.cancel');
+
+Route::get('logs', EmailLogController::class)->name('logs.index');
+

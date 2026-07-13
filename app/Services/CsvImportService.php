@@ -11,54 +11,85 @@ class CsvImportService
 {
     public function import($file, Campaign $campaign)
     {
-        $senders = SenderEmail::where('is_active', true)->get();
+        $handle = fopen($file->getRealPath(), 'r');
+        if (! $handle) {
+            throw new \Exception('Failed to open uploaded CSV file.');
+        }
 
+        $senders = SenderEmail::where('is_active', true)->get();
         if ($senders->isEmpty()) {
+            fclose($handle);
             throw new \Exception('No active sender email found.');
         }
 
-        $handle = fopen($file->getRealPath(), 'r');
+        $emailCol = 0;
+        $firstRow = fgetcsv($handle);
+        $processFirstRow = false;
+
+        if ($firstRow) {
+            $foundEmailHeader = false;
+            foreach ($firstRow as $idx => $val) {
+                if (stripos(trim($val), 'email') !== false) {
+                    $emailCol = $idx;
+                    $foundEmailHeader = true;
+                    break;
+                }
+            }
+
+            if (! $foundEmailHeader) {
+                $firstVal = trim($firstRow[0]);
+                if (filter_var($firstVal, FILTER_VALIDATE_EMAIL)) {
+                    $emailCol = 0;
+                    $processFirstRow = true;
+                }
+            }
+        }
 
         $index = 0;
-
         $scheduled = now();
 
-        while (($row = fgetcsv($handle)) !== false) {
-
-            $email = trim($row[0]);
+        $processRow = function($row) use ($campaign, $senders, &$scheduled, &$index, $emailCol) {
+            $email = isset($row[$emailCol]) ? trim($row[$emailCol]) : '';
 
             if (
                 strtolower($email) === 'email' ||
                 ! filter_var($email, FILTER_VALIDATE_EMAIL)
             ) {
-                continue;
+                return;
             }
 
             $sender = $senders[$index % $senders->count()];
 
             Recipient::updateOrCreate(
-
                 [
                     'campaign_id' => $campaign->id,
                     'email' => $email,
                 ],
-
                 [
                     'sender_email_id' => $sender->id,
-
                     'scheduled_at' => $scheduled,
-
                     'status' => 'pending',
                 ]
-
             );
 
-            $scheduled = Carbon::parse($scheduled)
+            $scheduled = \Carbon\Carbon::parse($scheduled)
                 ->addMinutes($campaign->interval_minutes);
 
             $index++;
+        };
+
+        if ($processFirstRow && $firstRow) {
+            $processRow($firstRow);
+        }
+
+        while (($row = fgetcsv($handle)) !== false) {
+            $processRow($row);
         }
 
         fclose($handle);
+
+        $campaign->update([
+            'total_recipients' => $campaign->recipients()->count(),
+        ]);
     }
 }

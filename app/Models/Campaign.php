@@ -20,6 +20,7 @@ class Campaign extends Model
         'failed_count',
 
         'next_send_at',
+        'last_processed_recipient_id',
         'started_at',
         'completed_at',
     ];

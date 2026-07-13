@@ -118,4 +118,52 @@ class CampaignController extends Controller
             );
         }
     }
+
+    public function pause(Campaign $campaign): RedirectResponse
+    {
+        if ($campaign->status !== 'running') {
+            return back()->with('error', 'Only running campaigns can be paused.');
+        }
+
+        $campaign->update([
+            'status' => 'paused',
+            'next_send_at' => null,
+        ]);
+
+        return redirect()
+            ->route('campaigns.index')
+            ->with('success', 'Campaign paused.');
+    }
+
+    public function resume(Campaign $campaign): RedirectResponse
+    {
+        if ($campaign->status !== 'paused') {
+            return back()->with('error', 'Only paused campaigns can be resumed.');
+        }
+
+        $campaign->update([
+            'status' => 'running',
+            'next_send_at' => now(),
+        ]);
+
+        return redirect()
+            ->route('campaigns.index')
+            ->with('success', 'Campaign resumed.');
+    }
+
+    public function cancel(Campaign $campaign): RedirectResponse
+    {
+        if (! in_array($campaign->status, ['running', 'paused', 'ready'])) {
+            return back()->with('error', 'Only active or paused campaigns can be cancelled.');
+        }
+
+        $campaign->update([
+            'status' => 'cancelled',
+            'next_send_at' => null,
+        ]);
+
+        return redirect()
+            ->route('campaigns.index')
+            ->with('success', 'Campaign cancelled.');
+    }
 }

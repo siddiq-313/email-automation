@@ -29,22 +29,27 @@ class MailService
 
         Config::set('mail.mailers.smtp.username', $sender->email);
 
-        Config::set('mail.mailers.smtp.password', decrypt($sender->app_password));
+        Config::set('mail.mailers.smtp.password', $sender->app_password);
 
         Config::set('mail.from.address', $sender->email);
 
         Config::set('mail.from.name', $sender->name);
 
+        // Purge the SMTP mailer to force Laravel to resolve it using the new config values
+        Mail::purge('smtp');
+
         /*
         |--------------------------------------------------------------------------
         | Send Mail
         |--------------------------------------------------------------------------
+        |
         */
 
         Mail::to($recipient->email)
             ->send(
                 new CampaignMail(
-                    $recipient->campaign
+                    $recipient->campaign,
+                    $recipient
                 )
             );
     }

@@ -53,18 +53,23 @@ class CampaignPreparationService
             |--------------------------------------------------------------------------
             */
 
+            $scheduled = now();
+
             foreach ($recipients as $index => $recipient) {
 
                 $sender = $senders[$index % $senders->count()];
 
                 $recipient->update([
                     'sender_email_id' => $sender->id,
+                    'scheduled_at' => $scheduled,
                     'status' => 'pending',
                     'attempts' => 0,
                     'error' => null,
                     'sent_at' => null,
                     'last_attempt_at' => null,
                 ]);
+
+                $scheduled = $scheduled->copy()->addMinutes($campaign->interval_minutes);
             }
 
             /*
@@ -86,6 +91,8 @@ class CampaignPreparationService
                 'failed_count' => 0,
 
                 'next_send_at' => now(),
+
+                'last_processed_recipient_id' => 0,
 
                 'started_at' => null,
 

@@ -13,6 +13,7 @@ class Recipient extends Model
         'sender_email_id',
 
         'email',
+        'scheduled_at',
 
         'status',
 
@@ -26,6 +27,7 @@ class Recipient extends Model
     ];
 
     protected $casts = [
+        'scheduled_at' => 'datetime',
         'last_attempt_at' => 'datetime',
         'sent_at' => 'datetime',
     ];

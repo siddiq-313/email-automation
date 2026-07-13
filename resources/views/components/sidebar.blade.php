@@ -18,7 +18,7 @@
             Campaigns
         </a>
 
-        <a href="#" class="block p-3 rounded hover:bg-slate-700">
+        <a href="{{ route('logs.index') }}" class="block p-3 rounded hover:bg-slate-700">
             Logs
         </a>
 
