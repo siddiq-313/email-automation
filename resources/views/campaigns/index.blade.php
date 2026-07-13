@@ -28,8 +28,18 @@
 
 @if(session('success'))
 
-<div class="mb-6 rounded-lg bg-green-100 p-4 text-green-700">
+<div class="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 text-green-800 flex items-center gap-2">
+    <span class="text-green-600">✓</span>
     {{ session('success') }}
+</div>
+
+@endif
+
+@if(session('error'))
+
+<div class="mb-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-rose-800 flex items-center gap-2">
+    <span class="text-rose-600">⚠</span>
+    {{ session('error') }}
 </div>
 
 @endif

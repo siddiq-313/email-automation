@@ -71,6 +71,25 @@ class Campaign extends Model
             ->where('status', 'failed');
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Lifecycle Hooks
+    |--------------------------------------------------------------------------
+    */
+
+    protected static function boot(): void
+    {
+        parent::boot();
+
+        // Explicitly delete related recipients and logs on campaign deletion.
+        // This is a safety net on top of the DB-level cascadeOnDelete() constraint,
+        // ensuring data is always cleaned up regardless of the database engine.
+        static::deleting(function (Campaign $campaign) {
+            $campaign->logs()->delete();
+            $campaign->recipients()->delete();
+        });
+    }
+
     public function isDraft(): bool
     {
         return $this->status === 'draft';

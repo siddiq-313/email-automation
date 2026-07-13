@@ -31,6 +31,11 @@ Route::prefix('campaigns/{campaign}')
             'recipients/upload',
             [RecipientController::class, 'store']
         )->name('recipients.store');
+
+        Route::delete(
+            'recipients',
+            [RecipientController::class, 'clearRecipients']
+        )->name('recipients.clear');
     });
 
 Route::post(

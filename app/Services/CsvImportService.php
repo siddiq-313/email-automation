@@ -22,6 +22,12 @@ class CsvImportService
             throw new \Exception('No active sender email found.');
         }
 
+        // Clear existing pending recipients before importing new data.
+        // This ensures re-uploading a CSV replaces the old list completely.
+        $campaign->recipients()
+            ->where('status', 'pending')
+            ->delete();
+
         $emailCol = 0;
         $firstRow = fgetcsv($handle);
         $processFirstRow = false;
